@@ -1,4 +1,5 @@
 <title>Crystal Oscillator Lab</title>
+<meta name="claude:search" content="晶體振盪器互動教學頁：拖動 C1、C2、Rs、Rf 等周邊元件，在示波器上看 Pierce 振盪器起振，並看頻率偏移與負阻裕度。另有 ppm 換算時間誤差、32.768 kHz 溫度曲線與補償比較、TCXO 接 XIN 的接法，以及 32.768 kHz 與 37.4 MHz TCXO 廠商型號對照表。實驗台風格，淺色與深色主題。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -151,6 +152,15 @@ td.how{color:var(--muted);font-size:.85rem}
 .schem svg .tc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
 tr.on td{background:var(--hl-soft)}
 tr.on td:first-child{box-shadow:inset 3px 0 0 var(--hl)}
+.vend-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.vend-bar input[type=search]{font:inherit;font-size:.88rem;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);flex:1;min-width:200px;max-width:340px}
+.vend-count{font-size:.8rem;color:var(--muted);margin-left:auto}
+.vtag{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.vtag.mems{color:var(--accent)}.vtag.qz{color:var(--ok)}.vtag.dual{color:var(--warn);margin-top:4px}
+#vend-tbl td:first-child{white-space:normal;min-width:8em}
+#vend-tbl .vs{display:block;font-size:.78rem;color:var(--muted);font-weight:500}
+#vend-tbl ul{margin:0;padding-left:1.1em;font-size:.85rem}
+#vend-tbl code{font-family:var(--f-mono);font-size:.82em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
 .tbl-box{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;min-width:620px;font-size:.9rem}
 th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -555,6 +565,36 @@ td:first-child{font-weight:700;white-space:nowrap}
       <div class="phase"><span class="n">Layout</span><h3>去耦、短線、遠離熱源</h3><p>VDD 旁放 0.1 µF；靠近 XIN、走線短、周圍包 GND。遠離 PMIC、功率電感，溫度梯度太大時補償會跟不上。</p></div>
       <div class="phase"><span class="n">選型</span><h3>先確認晶片收得了外部時脈</h3><p>MCU 的 LSE、HSE 幾乎都支援 bypass；很多獨立 RTC 只能接晶體，這時改選內建 TCXO 的 RTC（DS3231、RV-3028 等）。</p></div>
     </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>TCXO 廠商與型號</h2>
+      <p>32.768 kHz（RTC、休眠時脈）和 37.4 MHz（Wi-Fi、BLE、GNSS 參考時脈）兩種常用頻率的 TCXO 廠商對照。MEMS 是 SiTime，其他都是石英。</p>
+    </div>
+    <div class="vend-bar">
+      <div class="types" role="radiogroup" aria-label="頻率">
+        <label><input type="radio" name="vend-f" value="32k" checked> 32.768 kHz（RTC）</label>
+        <label><input type="radio" name="vend-f" value="37m"> 37.4 MHz（RF 參考時脈）</label>
+      </div>
+      <div class="seg" role="group" aria-label="架構">
+        <button class="btn on" data-va="all">全部</button><button class="btn" data-va="MEMS">MEMS</button><button class="btn" data-va="Quartz">石英</button>
+      </div>
+      <input type="search" id="vend-q" placeholder="搜尋廠商、型號、封裝（如 1612、Clipped）" aria-label="搜尋">
+      <span class="vend-count" id="vend-count"></span>
+    </div>
+    <div class="tbl-box">
+      <table id="vend-tbl" style="min-width:820px">
+        <thead><tr><th>廠商</th><th>架構</th><th>代表系列／型號</th><th>常見封裝</th><th id="vend-col5">典型功耗</th><th>重點規格</th></tr></thead>
+        <tbody id="vend-body"></tbody>
+      </table>
+    </div>
+    <div class="phases">
+      <div class="phase"><span class="n">供應鏈</span><h3>兩個頻率找同一家</h3><p>SiTime（MEMS）、Seiko Epson、Abracon、Kyocera 兩種頻率都有標準品，可以減少供應商數量。</p></div>
+      <div class="phase"><span class="n">32.768 kHz</span><h3>面積、封膠、腳位</h3><p>最小是 SiTime 1.5 × 0.8 mm CSP；石英以 Abracon ATXK-H11（1.6 × 1.2 mm）最接近。有灌膠或 underfill 時，SiT1568 可在系統內校準掉應力偏移。3225 封裝要注意 4-pin 與 10-pin（如 TG-3541CE）腳位不同。</p></div>
+      <div class="phase"><span class="n">37.4 MHz</span><h3>小封裝 vs 嚴苛環境</h3><p>要 1612／2016 小封裝加 ±0.5 ppm，石英選擇多、耗電低。高振動、氣流直吹或溫度變化劇烈時，MEMS 沒有石英的 activity dip，但封裝較大、耗電較高。RF 晶片多吃 clipped sine，記得接法要串 AC 耦合電容（見上一節）。</p></div>
+    </div>
+    <p class="foot">型號與規格整理自外部資料，未逐一對照原廠規格書；選型前請以最新 datasheet 與代理商資訊為準。</p>
   </section>
 
   <section>
@@ -1039,7 +1079,67 @@ let rt; const ro=new ResizeObserver(()=>{ clearTimeout(rt); rt=setTimeout(()=>{ 
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>drawAll(false));
 new MutationObserver(()=>drawAll(false)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
-setupControls(); updateT(); updPpm(); updWire(); update(true);
+// ===== TCXO 廠商與型號 =====
+const VEND = {
+  '32k': [
+    {v:'SiTime',s:'MEMS 領導廠',d:1,a:'MEMS',m:'<code>SiT1552</code> / <code>SiT1568</code> / <code>SiT157x</code> / <code>SiT1580</code>',p:'1.5 × 0.8 mm CSP<br>（約 1.2 mm²）',x:'~0.99 µA（SiT1552）<br>~4.5 µA（SiT1568）',
+     sp:['TempFlat MEMS，±3～±20 ppm','NanoDrive：可程式化 LVCMOS 擺幅，直連 PMIC／BLE','SiT1568 可在系統內自動校準，消除回焊、封膠應力偏移','1.5～3.63 V；抗衝擊、振動優於石英']},
+    {v:'Seiko Epson',s:'愛普生',d:1,a:'Quartz',m:'<code>TG-3541CE</code>',p:'3.2 × 2.5 mm（10-pin）',x:'~1.0 µA',
+     sp:['音叉石英 + 數位補償 IC（DTCXO）','±3.4／±5.0 ppm（−40～+85 °C）','電池備援與長效 IoT 的經典料號']},
+    {v:'Abracon',s:'美國',d:1,a:'Quartz',m:'<code>ATXK-H11</code> / <code>ATXK-H14</code>',p:'1.6 × 1.2 mm<br>2.15 × 1.35 mm',x:'低功耗 CMOS',
+     sp:['石英陣營少見的 1612 超小封裝','±2.5～±5.0 ppm（−40～+85 °C）','1.5～3.63 V']},
+    {v:'Kyocera',s:'京瓷',d:1,a:'Quartz',m:'<code>KT3225T</code>（例：KT3225T32768EAW33TAA）',p:'3.2 × 2.5 mm',x:'低功耗 CMOS',
+     sp:['CMOS 輸出','工業、車規溫度範圍（−40～+85／+105 °C）']},
+    {v:'KDS',s:'大真空 Daishinku',d:1,a:'Quartz',m:'<code>DSK321STD</code> / <code>DSK321STA</code>',p:'3.2 × 2.5 mm',x:'低功耗 CMOS',
+     sp:['1.8～3.3 V','典型 ±5 ppm']},
+    {v:'Taitien',s:'泰藝電子',d:0,a:'Quartz',m:'<code>TX-D</code>',p:'3.2 × 2.5 mm',x:'~1.0 µA',
+     sp:['CMOS 輸出，±5 ppm（−40～+85 °C）','智慧電錶與電池供電 IoT']},
+    {v:'ECS Inc.',s:'美國',d:0,a:'Quartz',m:'<code>ECS-327TXO</code>',p:'3.28 × 2.5 mm',x:'低功耗 CMOS',
+     sp:['專為高精度 RTC 設計']},
+    {v:'Micro Crystal',s:'瑞士（Swatch Group）',d:0,a:'Quartz',m:'RTC + DTCXO 整合模組',p:'微型 SMD 模組',x:'超低功耗',
+     sp:['32.768 kHz DTCXO 直接整合在 RTC 封裝內','穿戴、醫療、車用省電應用']}
+  ],
+  '37m': [
+    {v:'SiTime',s:'標準低功耗 MEMS',d:1,a:'MEMS',m:'<code>SiT5008</code> / <code>SiT5001</code><br>例：SIT5001AI-GE-18E0-37.400000T',p:'2.5 × 2.0 mm（4-pin）<br>3.2 × 2.5 mm',x:'LVCMOS／Clipped sine',
+     sp:['10～60 MHz 出廠可程式化，可直接訂 37.4 MHz','±2～±10 ppm；約 3.5 mA（1.8 V）','與傳統 2520 石英 TCXO pin-to-pin 相容，有 Standby']},
+    {v:'SiTime',s:'高精度 Super-TCXO',d:1,a:'MEMS',m:'<code>SiT5155</code> / <code>SiT5156</code> / <code>SiT5146</code> / <code>SiT5356</code><br>例：SIT5146AECFK-33VTA37.400000',p:'5.0 × 3.2 mm（10-pin）',x:'Clipped sine／LVCMOS',
+     sp:['最高 ±0.1～±0.5 ppm（SiT5356 符合 Stratum 3）','抗氣流、熱衝擊、振動，沒有 activity dip','內建電源雜訊濾波；可選 VCTCXO、I²C DCTCXO']},
+    {v:'TXC',s:'台灣晶技',d:0,a:'Quartz',m:'<code>8P</code>（8P-37.400MBG-T 3.3 V／8P-37.400MDG-T 1.8 V）',p:'1.6 × 1.2 mm',x:'Clipped sine',
+     sp:['±0.5 ppm','內建 Enable／Standby，手機與 IoT 無線模組']},
+    {v:'Kyocera',s:'京瓷',d:1,a:'Quartz',m:'<code>KT2520K</code>（例：KT2520K37400ZAW18TBS）',p:'2.5 × 2.0 mm',x:'Clipped sine',
+     sp:['1.8 V（另有 2.5／3.3 V）','±0.5 ppm（−40～+85 °C），常見於 GNSS、行動裝置']},
+    {v:'Seiko Epson',s:'愛普生',d:1,a:'Quartz',m:'<code>TG2016SBN</code> / <code>TG2016SMN</code>、<code>TG-5006</code>',p:'2.0 × 1.6 mm 等',x:'Clipped sine',
+     sp:['±0.5～±2 ppm','GNSS、RF 與無線通訊前端']},
+    {v:'NDK',s:'日本電波工業',d:0,a:'Quartz',m:'<code>NT2016SA</code> / <code>NT1612SA</code>',p:'2.0 × 1.6 mm<br>1.6 × 1.2 mm',x:'Clipped sine',
+     sp:['可達 ±0.5 ppm（−30～+85 °C）','低電壓，手機基頻與無線 SoC']},
+    {v:'Abracon',s:'美國',d:1,a:'Quartz',m:'<code>ATXAIG-11</code> / <code>12</code> / <code>13</code>',p:'3.2×2.5／2.5×2.0／2.0×1.6 mm',x:'Clipped sine',
+     sp:['±0.5 ppm','AEC-Q200 車規']},
+    {v:'KDS / Rakon',s:'大真空 / Rakon',d:1,a:'Quartz',m:'客製／BTO TCXO',p:'依平台需求',x:'Clipped sine 等',
+     sp:['可客訂 37.4 MHz（高階通訊、GNSS 平台）','部分料號要透過代理商依平台規格下單生產']}
+  ]
+};
+let vendArch = 'all';
+function updVend(){
+  const fk = document.querySelector('input[name=vend-f]:checked').value;
+  const q = document.getElementById('vend-q').value.trim().toLowerCase();
+  document.getElementById('vend-col5').textContent = fk === '32k' ? '典型功耗' : '輸出波形';
+  const rows = VEND[fk].filter(r => (vendArch === 'all' || r.a === vendArch) &&
+    (!q || [r.v, r.s, r.a, r.m, r.p, r.x, ...r.sp].join(' ').replace(/<[^>]+>/g, '').toLowerCase().includes(q)));
+  document.getElementById('vend-count').textContent = rows.length + ' / ' + VEND[fk].length + ' 筆';
+  document.getElementById('vend-body').innerHTML = rows.length ? rows.map(r =>
+    `<tr><td>${r.v}<span class="vs">${r.s}</span>${r.d ? '<span class="vtag dual">兩種頻率都有</span>' : ''}</td>` +
+    `<td><span class="vtag ${r.a === 'MEMS' ? 'mems' : 'qz'}">${r.a === 'MEMS' ? 'MEMS' : '石英'}</span></td>` +
+    `<td>${r.m}</td><td>${r.p}</td><td>${r.x}</td><td><ul>${r.sp.map(t => `<li>${t}</li>`).join('')}</ul></td></tr>`).join('')
+    : '<tr><td colspan="6" style="text-align:center;color:var(--muted);font-weight:400">沒有符合條件的資料</td></tr>';
+}
+document.querySelectorAll('input[name=vend-f]').forEach(r => r.addEventListener('change', updVend));
+document.querySelectorAll('[data-va]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-va]').forEach(x => x.classList.toggle('on', x === b));
+  vendArch = b.dataset.va; updVend();
+}));
+document.getElementById('vend-q').addEventListener('input', updVend);
+
+setupControls(); updateT(); updPpm(); updWire(); updVend(); update(true);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>drawAll(false));
 })();
 </script>

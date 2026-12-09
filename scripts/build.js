@@ -13,7 +13,7 @@ function wrap(body) {
   const bodyPart = cut > 0 ? body.slice(cut) : body;
   return '<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n' +
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
-    '<meta name="description" content="晶體振盪互動教學：Pierce 振盪器起振、C1/C2/Rs/Rf 匹配、ppm 與時間誤差、溫度補償與 TCXO 接法。">\n' +
+    '<meta name="description" content="晶體振盪互動教學：Pierce 振盪器起振、C1/C2/Rs/Rf 匹配、ppm 與時間誤差、溫度補償、TCXO 接法與廠商型號對照。">\n' +
     '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}' +
     'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>\n' +
     headPart + '</head>\n<body>\n' + bodyPart + '\n</body>\n</html>\n';
