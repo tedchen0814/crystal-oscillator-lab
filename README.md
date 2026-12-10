@@ -14,6 +14,7 @@
 | 溫度與補償 | 32.768 kHz 拋物線溫漂，比較不補償、室溫校正、軟體溫度補償、TCXO RTC |
 | 改用 TCXO | XTAL 與 TCXO 接法對照（TCXO 接 XIN、XOUT 懸空），CMOS／Clipped sine 輸出接法與改板檢查 |
 | TCXO 廠商與型號（獨立分頁 `#vendors`） | 32.768 kHz／37.4 MHz TCXO 廠商、系列、封裝、功耗或輸出波形對照，可依架構（MEMS／石英）篩選與搜尋 |
+| SiTime 選型比對（獨立分頁 `#sitime`） | SiT1566／SiT1532（32.768 kHz）、SiT5376／SiT5001（37.4 MHz）規格與耗電比較，標出「RTC 必須 TCXO」「mA 級不適合電池產品」 |
 
 頁面使用簡化教學模型（Pierce 負阻公式；Rs、Rf 以一階近似處理），數值僅供教學參考，實際設計請以晶片與晶體規格書和實測為準。
 
